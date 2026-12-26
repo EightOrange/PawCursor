@@ -170,10 +170,15 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     menu()
   }
 
-  func releaseCursor() {
-    if hidden {
-      CGDisplayShowCursor(0)
+  func releaseCursor(retries: Int = 3) {
+    guard hidden else { return }
+    if CGDisplayShowCursor(0) == .success {
       hidden = false
+    } else if retries > 0 {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+        guard let self, self.paused || self.keepPointer || !self.drawn else { return }
+        self.releaseCursor(retries: retries - 1)
+      }
     }
   }
 
@@ -384,8 +389,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     let now = ProcessInfo.processInfo.systemUptime
     if !keepPointer && hidden && now >= nextCheck {
       nextCheck = now + 0.008
-      if visible?() == true {
-        CGDisplayShowCursor(0)
+      if visible?() == true && CGDisplayShowCursor(0) == .success {
         hidden = CGDisplayHideCursor(0) == .success
       }
     }
@@ -466,31 +470,37 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
           let resumed = self.dot.isVisible && self.panel.isVisible && !self.hidden
           guard active, restored, resumed else { self.fail("pause or resume"); return }
           let p = NSPoint(x: 400, y: 360)
-          let q = NSPoint(x: 450, y: 360)
           self.move("left", testPoint: p, testLeft: true)
-          let click = self.dot.isVisible
-          self.move(testPoint: q, testLeft: true)
-          let drag = !self.dot.isVisible && self.dragging
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            self.web.evaluateJavaScript("CatRig.coat === 'silver' && held && grabbed && !ballCanvas.hidden && !!yarn") {
-              value, error in
-              guard click, drag, value as? Bool == true, error == nil else {
-                self.fail("silver coat, click or drag"); return
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            self.web.evaluateJavaScript("CatRig.coat === 'silver' && cat.state === 'pawLeft'") { value, error in
+              guard self.dot.isVisible, value as? Bool == true, error == nil else {
+                self.fail("silver coat or left paw"); return
               }
-              self.move(testPoint: q, testLeft: false)
-              guard self.dot.isVisible, !self.dragging else { self.fail("drop"); return }
-              DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                self.web.evaluateJavaScript("!held && !yarn && ballCanvas.hidden") { result, error in
-                  guard result as? Bool == true, error == nil else { self.fail("fade"); return }
-                  print("PawCursor self-test passed: render, pause, resume, silver, click, drag, drop, fade")
-                  self.quit()
-                }
-              }
+              self.testDrag()
             }
           }
         }
       }
     default: fail(String(describing: message.body))
+    }
+  }
+  private func testDrag() {
+    let q = NSPoint(x: 450, y: 360)
+    move(testPoint: q, testLeft: true)
+    guard !dot.isVisible, dragging else { fail("drag"); return }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+      self.web.evaluateJavaScript("held && grabbed && !ballCanvas.hidden && !!yarn") { value, error in
+        guard value as? Bool == true, error == nil else { self.fail("yarn"); return }
+        self.move(testPoint: q, testLeft: false)
+        guard self.dot.isVisible, !self.dragging else { self.fail("drop"); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+          self.web.evaluateJavaScript("!held && !yarn && ballCanvas.hidden") { result, error in
+            guard result as? Bool == true, error == nil else { self.fail("fade"); return }
+            print("PawCursor self-test passed: render, pause, resume, silver, left paw, drag, drop, fade")
+            self.quit()
+          }
+        }
+      }
     }
   }
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
