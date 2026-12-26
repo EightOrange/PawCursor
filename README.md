@@ -3,7 +3,6 @@
 <p align="center">移动鼠标，小猫追着红点跑。按住拖动，它就推起毛线球。</p>
 <p align="center">
   <a href="https://github.com/EightOrange/PawCursor/releases/latest/download/PawCursor-Windows-x64.zip"><b>下载 Windows x64</b></a>
-  · <a href="https://github.com/EightOrange/PawCursor/releases/latest/download/PawCursor-macOS-arm64.zip"><b>下载 macOS Apple 芯片版</b></a>
   · <a href="https://github.com/EightOrange/PawCursor/releases/latest">版本与校验值</a>
 </p>
 
@@ -16,9 +15,10 @@
 | 平台 | 启动 | 菜单和退出 |
 | --- | --- | --- |
 | Windows 10 2004 及以上，x64 | 解压后运行 `PawCursor.exe`，无需安装运行时 | 右键任务栏通知区域的猫咪图标，双击暂停或继续 |
-| macOS 14 及以上，Apple 芯片 | 解压后把 `PawCursor.app` 拖入「应用程序」再打开 | 点击屏幕顶部的猫咪图标，选择暂停、继续或退出 |
 
-Windows 版未进行代码签名，macOS 版使用临时签名，未经 Apple 公证。请从本仓库 [Releases](https://github.com/EightOrange/PawCursor/releases) 下载，并对照同一版本的 `SHA256SUMS.txt` 核对压缩包。若安全策略禁止运行，可以审查源码后自行构建。
+**v1.0.0 仅发布 Windows x64 便携包**。仓库另有 macOS 源码，尚未发布 Mac 安装包。
+
+Windows 版未进行代码签名。请从本仓库 [Releases](https://github.com/EightOrange/PawCursor/releases) 下载，并对照同一版本的 `SHA256SUMS.txt` 核对压缩包。若安全策略禁止运行，可以审查源码后自行构建。
 
 ## 和猫咪互动
 
