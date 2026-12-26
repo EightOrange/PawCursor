@@ -1,0 +1,15 @@
+.DS_Store
+dist/
+*.app/
+*.zip
+*.dSYM/
+.env*
+*.pem
+*.p12
+*.key
+*.mobileprovision
+*.provisionprofile
+Windows/bin/
+Windows/obj/
+Windows/native/node_modules/
+benchmark.txt

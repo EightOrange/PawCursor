@@ -1,0 +1,10 @@
+PawCursor · Windows x64
+
+解压后双击 PawCursor.exe。右键任务栏通知区域里的猫咪可切换黑猫、橘猫、银灰猫和三档尺寸。双击图标可暂停或继续，右键选择「退出 PawCursor」即可关闭。
+
+默认会临时替换常用系统指针。红点中心就是点击位置。按住左键拖动会隐藏红点并推起毛线球。需要精确选字时可勾选「保留系统指针」。在 PowerShell 中运行 .\PawCursor.exe --keep-pointer 可让本次启动始终保留系统指针。
+
+启用红点时会有一个额外的恢复进程。如果两个进程都被强制关闭，请在解压目录用 PowerShell 运行 .\PawCursor.exe --restore 恢复当前指针方案。
+
+本程序离线运行，不保存或上传鼠标轨迹。基于 SpaceX-Vision/CatCursor 二次开发，许可见 LICENSE。
+项目与更新 https://github.com/EightOrange/PawCursor

@@ -1,0 +1,46 @@
+name: Build macOS arm64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Apple silicon app
+        run: |
+          test "$(uname -m)" = arm64
+          zsh build.sh
+      - name: Verify the packaged app
+        run: |
+          set -euo pipefail
+          check="$RUNNER_TEMP/verify"
+          mkdir -p "$check"
+          ditto -x -k dist/PawCursor-macOS-arm64.zip "$check"
+          app="$check/PawCursor.app"
+          exe="$app/Contents/MacOS/PawCursor"
+          test "$(lipo -archs "$exe")" = arm64
+          test -x "$exe"
+          cmp LICENSE "$app/Contents/Resources/LICENSE"
+          for f in index.html cat.js coats.js desktop.js yarn.js; do
+            cmp "Resources/$f" "$app/Contents/Resources/$f"
+          done
+          codesign --verify --deep --strict --verbose=2 "$app"
+          "$exe" --self-test | tee "$RUNNER_TEMP/test.log"
+          grep -q 'PawCursor self-test passed' "$RUNNER_TEMP/test.log"
+      - name: Upload verified archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PawCursor-macOS-arm64
+          path: dist/PawCursor-macOS-arm64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
