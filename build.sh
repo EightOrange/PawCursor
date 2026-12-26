@@ -1,6 +1,11 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
+arch=${1:-$(uname -m)}
+case "$arch" in
+    arm64|x86_64) ;;
+    *) echo "Expected arm64 or x86_64" >&2; exit 2 ;;
+esac
 stage=$(mktemp -d "${TMPDIR:-/tmp}/PawCursor.XXXXXXXX")
 trap 'if [[ "${stage:t}" == PawCursor.???????? && -d "$stage" ]]; then rm -rf -- "$stage"; fi' EXIT
 app="$stage/PawCursor.app"
@@ -14,9 +19,8 @@ iconutil -c icns "$icons" -o "$app/Contents/Resources/AppIcon.icns"
 cp Resources/{index.html,cat.js,coats.js,yarn.js,desktop.js} LICENSE "$app/Contents/Resources/"
 plutil -lint Info.plist
 cp Info.plist "$app/Contents/"
-arch=$(uname -m)
 exe="$app/Contents/MacOS/PawCursor"
-xcrun swiftc -O -target "$arch-apple-macosx14.0" main.swift -o "$exe"
+xcrun --sdk macosx swiftc -O -target "$arch-apple-macosx14.0" main.swift -o "$exe"
 strip -x "$exe"
 xattr -cr "$app"
 codesign --force --sign - "$app"

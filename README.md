@@ -73,7 +73,7 @@ dist/PawCursor.app/Contents/MacOS/PawCursor --self-test
 open dist/PawCursor.app
 ```
 
-[手动构建流程](https://github.com/EightOrange/PawCursor/actions/workflows/macos.yml) 在 Apple 芯片运行器上检查压缩包内的架构、资源、签名和应用交互自测。它仅上传构建产物，发布版本需另行操作。
+[手动构建流程](https://github.com/EightOrange/PawCursor/actions/workflows/macos.yml) 生成 Apple 芯片版，解压检查架构、资源和签名。Apple 芯片主机直接运行发布包自测。Intel 主机交叉编译 ARM64 包，再用同一源码和资源构建本机版本运行交互自测。流程只上传 ARM64 压缩包。
 
 ## 来源与许可
 

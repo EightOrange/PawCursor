@@ -4,10 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: Apple silicon runner
+        description: macOS build host
         type: choice
-        default: macos-26
+        default: macos-15-intel
         options:
+          - macos-15-intel
           - macos-26
           - macos-15
 
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ inputs.image == 'macos-15' && 'macos-15' || 'macos-26' }}
+    runs-on: ${{ inputs.image == 'macos-26' && 'macos-26' || inputs.image == 'macos-15' && 'macos-15' || 'macos-15-intel' }}
     timeout-minutes: 12
     steps:
       - name: Check out source
@@ -24,9 +25,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build Apple silicon app
-        run: |
-          test "$(uname -m)" = arm64
-          zsh build.sh
+        run: zsh build.sh arm64
       - name: Verify the packaged app
         run: |
           set -euo pipefail
@@ -42,6 +41,21 @@ jobs:
             cmp "Resources/$f" "$app/Contents/Resources/$f"
           done
           codesign --verify --deep --strict --verbose=2 "$app"
+      - name: Run interaction tests on the host architecture
+        run: |
+          set -euo pipefail
+          host=$(uname -m)
+          echo "Self-test architecture: $host"
+          check="$RUNNER_TEMP/verify"
+          if [ "$host" = x86_64 ]; then
+            # Intel 主机不能执行 arm64。对同一份源码和资源构建原生自测副本。
+            zsh build.sh x86_64
+            check="$RUNNER_TEMP/test-intel"
+            ditto -x -k dist/PawCursor-macOS-x86_64.zip "$check"
+            diff -r "$RUNNER_TEMP/verify/PawCursor.app/Contents/Resources" "$check/PawCursor.app/Contents/Resources"
+          fi
+          exe="$check/PawCursor.app/Contents/MacOS/PawCursor"
+          test "$(lipo -archs "$exe")" = "$host"
           "$exe" --self-test | tee "$RUNNER_TEMP/test.log"
           grep -q 'PawCursor self-test passed' "$RUNNER_TEMP/test.log"
       - name: Upload verified archive
